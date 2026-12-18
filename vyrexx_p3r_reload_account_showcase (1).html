@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vyrexx — Account Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (editorial serif), Plus Jakarta Sans (clean nav/body), Montserrat (bold geometric) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Montserrat"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       MINIMALIST P3R.JP/EN/ UNDERWATER-SKY BLUE THEME TOKENS
+       ===================================================================== */
+    :root {
+      --water-surface: #38d2ff;
+      --water-mid: #0088ff;
+      --water-royal: #0044cc;
+      --water-deep: #001a80;
+      --ink-navy: #07194a;
+      --accent-pop: #38d2ff;
+    }
+
+    html[data-accent="sky"] {
+      --water-surface: #5ee7ff;
+      --water-mid: #0ea5e9;
+      --water-royal: #0369a1;
+      --water-deep: #0c2f5c;
+      --accent-pop: #7dd3fc;
+    }
+
+    html[data-accent="cobalt"] {
+      --water-surface: #4f9cff;
+      --water-mid: #1d4ed8;
+      --water-royal: #1e3a8a;
+      --water-deep: #091540;
+      --accent-pop: #60a5fa;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #ffffff;
+      background-color: var(--water-deep);
+      overflow-x: hidden;
+    }
+
+    /* Full-bleed sunlit underwater-sky blue gradient hero */
+    .p3re-water-bg {
+      background:
+        radial-gradient(ellipse 85% 40% at 68% 0%, rgba(186, 248, 255, 0.9) 0%, rgba(56, 210, 255, 0.65) 30%, transparent 66%),
+        linear-gradient(166deg, var(--water-surface) 0%, var(--water-mid) 38%, var(--water-royal) 76%, var(--water-deep) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Shimmering caustic light ripples along the top water surface */
+    .caustic-layer {
+      position: absolute;
+      top: -10px;
+      left: -4%;
+      width: 108%;
+      height: 34vh;
+      pointer-events: none;
+      opacity: 0.6;
+      filter: blur(2px);
+      background:
+        radial-gradient(ellipse 150px 24px at 62% 18%, rgba(255, 255, 255, 0.85), transparent 70%),
+        radial-gradient(ellipse 190px 28px at 80% 10%, rgba(180, 252, 255, 0.8), transparent 72%),
+        radial-gradient(ellipse 110px 18px at 52% 28%, rgba(255, 255, 255, 0.6), transparent 70%),
+        radial-gradient(ellipse 150px 20px at 88% 28%, rgba(160, 248, 255, 0.65), transparent 72%);
+      animation: causticDrift 9.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes causticDrift {
+      0% { transform: translateX(-16px) scaleY(1); opacity: 0.52; }
+      50% { transform: translateX(12px) scaleY(1.06); opacity: 0.72; }
+      100% { transform: translateX(-4px) scaleY(0.96); opacity: 0.58; }
+    }
+
+    /* Clean diagonal white editorial cut on the left hero side */
+    .hero-white-wedge {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(108deg, #ffffff 0%, #ffffff 33%, rgba(255, 255, 255, 0) 33.15%);
+      z-index: 2;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-white-wedge {
+        background: linear-gradient(148deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.94) 24%, rgba(255, 255, 255, 0) 24.15%);
+      }
+    }
+
+    #bubbles-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Minimal floating navigation links */
+    .p3re-nav-link {
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 26, 128, 0.35);
+      position: relative;
+      transition: opacity 0.2s ease;
+    }
+    .p3re-nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0%;
+      height: 2px;
+      background: #ffffff;
+      transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .p3re-nav-link:hover::after {
+      width: 100%;
+    }
+
+    .nav-scrolled {
+      background: rgba(0, 28, 112, 0.82) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 12, 55, 0.22);
+    }
+
+    /* Subtle animated scroll hairline */
+    .scroll-hairline {
+      width: 1px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.32);
+      position: relative;
+      overflow: hidden;
+    }
+    .scroll-hairline::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      animation: scrollLineDown 2.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+    @keyframes scrollLineDown {
+      0% { top: -100%; }
+      55% { top: 0%; }
+      100% { top: 100%; }
+    }
+
+    /* Airy diagonal section cuts */
+    .section-cut-top {
+      clip-path: polygon(0 3.5vw, 100% 0, 100% 100%, 0 100%);
+      margin-top: -3.5vw;
+      padding-top: calc(3.5vw + 4.5rem);
+    }
+    .section-cut-blue {
+      clip-path: polygon(0 0, 100% 3.5vw, 100% 100%, 0 100%);
+      margin-top: -3.5vw;
+      padding-top: calc(3.5vw + 4.5rem);
+    }
+
+    /* Minimal tilted-hover account cards */
+    .acc-card {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink-navy);
+      border: 1px solid rgba(0, 68, 204, 0.12);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .acc-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--water-royal);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .acc-card:hover {
+      transform: translateY(-6px) rotate(-0.6deg);
+      border-color: var(--water-mid);
+      box-shadow: 0 20px 38px rgba(0, 34, 140, 0.13);
+    }
+    .acc-card:hover::before {
+      width: 7px;
+      background: var(--water-mid);
+    }
+
+    /* Category filter pills */
+    .cat-tab {
+      transition: all 0.22s ease;
+    }
+    .cat-tab.active {
+      background: var(--water-royal);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 68, 204, 0.24);
+    }
+
+    /* Smooth scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Sleek cyan toast notification */
+    #toast-banner {
+      position: fixed;
+      top: 5rem;
+      right: 1.5rem;
+      z-index: 100;
+      transform: translateX(130%) skewX(-8deg);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      pointer-events: none;
+    }
+    #toast-banner.show {
+      transform: translateX(0) skewX(-8deg);
+      opacity: 1;
+    }
+
+    .portrait-float {
+      animation: portraitFloat 6.5s ease-in-out infinite;
+    }
+    @keyframes portraitFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--water-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-pop); border-radius: 4px; }
+  </style>
+  <style>
+    #vx-entry { margin: auto; padding: 0; border: 0; background: transparent; color: white; width: 100%; max-width: none; height: 100%; max-height: none; text-align: center; overflow: hidden; }
+    #vx-entry::backdrop { background: rgba(3,20,60,.88); backdrop-filter: blur(16px); }
+    #vx-enter-music { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; border: 0; color: #fff; background: transparent; cursor: pointer; font-family: Montserrat,sans-serif; }
+    #vx-enter-music::before { content: ''; width: 52px; height: 3px; background: #38d2ff; transform: skewX(-24deg); }
+    #vx-enter-music strong { font-size: clamp(44px,10vw,90px); letter-spacing: -.065em; line-height: 1; font-weight: 900; text-shadow: 0 0 54px #38d2ff55; }
+    #vx-enter-music span { font-size: 12px; font-weight: 700; letter-spacing: .28em; color: #d8f5ff; text-transform: uppercase; }
+    #vx-enter-silent { position: absolute; bottom: max(24px,env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 12px 18px; border: 0; background: transparent; color: #d8f5ff; font-size: 12px; cursor: pointer; }
+    #vx-enter-music:focus-visible, #vx-enter-silent:focus-visible, #vx-mute:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -4px; }
+    #vx-mute { position: fixed; left: 16px; bottom: 16px; z-index: 42; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #7dd3fc88; border-radius: 50%; background: #07194a; color: #fff; cursor: pointer; box-shadow: 0 8px 20px #001a8044; font-size: 20px; }
+    #vx-mute[hidden], #vx-audio[hidden], #vx-audio-status[hidden] { display: none !important; }
+    #vx-audio-status { position: fixed; z-index: 42; bottom: 70px; left: 16px; max-width: min(320px,calc(100vw - 32px)); color: white; background: #07194a; border: 1px solid #7dd3fc80; padding: 10px 12px; font-size: 12px; line-height: 1.5; }
+  </style>
+  <style>
+    /* Motion polish, without changing layout or profile content. */
+    :root { --vx-ease: cubic-bezier(.22,1,.36,1); }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body { overflow-x: clip; }
+    #main-header { transition: background-color .3s ease, box-shadow .3s ease, border-color .3s ease; }
+    #main-header, .nav-scrolled { border-bottom: 1px solid transparent; }
+    #main-header.nav-scrolled { border-color: rgba(255,255,255,.14); }
+    .p3re-nav-link::after { width: 100%; transform: scaleX(0); transform-origin: left; transition: transform .26s var(--vx-ease); }
+    .p3re-nav-link:hover::after, .p3re-nav-link:focus-visible::after { transform: scaleX(1); }
+    .acc-card { transition: transform .34s var(--vx-ease), box-shadow .34s var(--vx-ease), border-color .24s ease; }
+    .acc-card:focus-within { border-color: var(--water-mid); }
+    .acc-card::before { width: 4px; transform-origin: left; transition: transform .3s var(--vx-ease); }
+    .acc-card:hover::before { width: 4px; transform: scaleX(1.75); }
+    .cat-tab { transition: background-color .22s ease, color .22s ease, box-shadow .25s ease, transform .24s var(--vx-ease); }
+    .cat-tab:active, .copy-handle-btn:active, #vx-mute:active { transform: scale(.96); }
+    .cat-tab:focus-visible, .copy-handle-btn:focus-visible, .acc-card a:focus-visible { outline: 2px solid var(--water-mid); outline-offset: 3px; }
+    .reveal { opacity: 1; transform: none; }
+    .vx-reveal-ready .reveal { opacity: 0; transform: translate3d(0,16px,0); transition: opacity .48s ease, transform .64s var(--vx-ease); }
+    .vx-reveal-ready .reveal.visible { opacity: 1; transform: none; }
+    #accounts-grid.vx-filtered .acc-card { animation: vx-card-in .38s var(--vx-ease) both; animation-delay: calc(var(--vx-order,0) * 34ms); }
+    @keyframes vx-card-in { from { opacity: 0; translate: 0 9px; } to { opacity: 1; translate: 0 0; } }
+    #vx-entry::backdrop { background: rgba(3,20,60,.92); backdrop-filter: none; }
+    #vx-entry.vx-exiting { animation: vx-entry-out .46s var(--vx-ease) forwards; pointer-events: none; }
+    #vx-entry.vx-exiting::backdrop { animation: vx-backdrop-out .46s ease forwards; }
+    #vx-entry.vx-exiting #vx-enter-music { animation: vx-entry-content-out .42s var(--vx-ease) forwards; }
+    @keyframes vx-entry-out { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes vx-backdrop-out { from { background: rgba(3,20,60,.92); } to { background: transparent; } }
+    @keyframes vx-entry-content-out { to { transform: translate3d(0,-22px,0) scale(1.04); } }
+    .vx-entered #hero-lockup { animation: vx-hero-in .78s var(--vx-ease) both; }
+    @keyframes vx-hero-in { from { opacity: 0; transform: translate3d(20px,10px,0); } to { opacity: 1; transform: none; } }
+    #vx-mute { transition: background-color .2s, transform .25s var(--vx-ease); }
+    #vx-mute:hover { background-color: #0044cc; }
+    .caustic-layer { filter: none; animation-duration: 12s; }
+    #top.vx-offscreen .caustic-layer,
+    #top.vx-offscreen .portrait-float,
+    #top.vx-offscreen .scroll-hairline::after { animation-play-state: paused; }
+    @media (hover: none) {
+      .acc-card:hover { transform: none; box-shadow: none; }
+      .acc-card:hover::before { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+      .vx-reveal-ready .reveal { opacity: 1; transform: none; }
+      .caustic-layer, .portrait-float, .scroll-hairline::after { animation: none !important; }
+      .acc-card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-300 selection:text-blue-950">
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION
+       ===================================================================== -->
+  <div id="toast-banner" class="bg-white text-[#07194a] px-5 py-2.5 shadow-[5px_5px_0_var(--water-mid)] border-l-4 border-[#38d2ff]">
+    <div class="skew-x-[8deg] flex items-center gap-2 font-display font-extrabold text-xs uppercase tracking-wider">
+      <svg class="w-4 h-4 text-[#0044cc]" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-text">COPIED</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       FLOATING TOP NAVIGATION BAR
+       ===================================================================== -->
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-40 px-6 sm:px-12 py-4 sm:py-5 flex items-center justify-between transition-all duration-300">
+    <a href="#top" id="header-brand" class="font-display font-black tracking-tight text-lg sm:text-xl text-[#07194a] lg:text-white transition-colors">
+      <span id="nav-name">Vyrexx</span>
+    </a>
+
+    <nav class="flex items-center gap-5 sm:gap-8">
+      <a href="#top" class="p3re-nav-link hidden sm:inline-block">Home</a>
+      <a href="#accounts" class="p3re-nav-link">Accounts</a>
+      <a href="#about" class="p3re-nav-link">About</a>
+
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       1. HERO SECTION (FULL VIEWPORT — CLEAN P3R.JP/EN/ STYLE)
+       ===================================================================== -->
+  <section id="top" class="p3re-water-bg min-h-screen w-full relative flex items-center">
+    <div class="caustic-layer"></div>
+    <canvas id="bubbles-canvas"></canvas>
+    <div class="hero-white-wedge"></div>
+
+    <!-- Subtle upper-left editorial serif label -->
+    <div class="absolute top-20 sm:top-24 left-6 sm:left-12 z-20 pointer-events-none select-none">
+      <div class="font-serif text-[#07194a] text-base sm:text-xl tracking-[0.08em] uppercase leading-tight">
+        Account Showcase
+      </div>
+      <div class="font-serif italic text-[#0044cc] text-lg sm:text-2xl leading-tight">
+        Reload Edition
+      </div>
+    </div>
+
+    <!-- Left-side diagonal portrait frame / minimalist SVG silhouette -->
+    <div class="absolute left-[-4%] sm:left-[2%] lg:left-[4%] bottom-0 z-10 w-[70vw] sm:w-[44vw] lg:w-[32vw] max-w-[460px] pointer-events-none portrait-float">
+      <div class="relative w-full aspect-[3/4] flex items-end justify-center">
+        <svg id="default-hero-svg" viewBox="0 0 420 560" class="w-full h-full drop-shadow-[0_18px_36px_rgba(0,26,128,0.24)]" fill="none">
+          <path d="M55 0 L195 0 L118 235 L42 155 Z" fill="#001a80" opacity="0.92"/>
+          <path d="M135 0 L248 0 L145 270 L95 210 Z" fill="#38d2ff" opacity="0.88"/>
+          <path d="M20 120 L130 220 L48 390 L0 300 Z" fill="#0044cc"/>
+          <path d="M240 20 L300 95 L222 180 L192 120 Z" fill="#07194a"/>
+          <circle cx="215" cy="345" r="46" fill="#ffffff" stroke="#0044cc" stroke-width="6"/>
+          <circle cx="215" cy="345" r="28" fill="#e6f7ff" stroke="#07194a" stroke-width="3"/>
+          <circle cx="215" cy="345" r="10" fill="#38d2ff"/>
+          <path d="M88 300 L265 415 L145 560 L0 560 L0 415 Z" fill="#001a80"/>
+          <path d="M110 265 L230 330 L102 475 L45 385 Z" fill="#38d2ff"/>
+          <path d="M180 410 L325 320 L255 560 L155 560 Z" fill="#0044cc" opacity="0.95"/>
+          <path d="M250 160 L355 0 L385 0 L262 205 Z" fill="#ffffff" opacity="0.95"/>
+          <path d="M225 220 L290 120 L305 135 L235 245 Z" fill="#07194a"/>
+        </svg>
+        <img id="custom-hero-img" src="" alt="Vyrexx Hero Portrait" class="hidden w-full h-full object-cover object-top rounded-sm border-4 border-white shadow-[12px_12px_0_var(--water-royal)]" />
+      </div>
+    </div>
+
+    <!-- Center-Right: Clean stacked VX / VYREXX monogram lockup -->
+    <div id="hero-lockup" class="relative z-20 w-full max-w-7xl mx-auto px-6 sm:px-12 flex justify-end lg:pr-20 xl:pr-28 pt-16">
+      <div class="flex flex-col items-center text-center select-none">
+        <div id="hero-monogram" class="font-display font-black text-white leading-[0.82] tracking-[-0.06em] drop-shadow-[0_12px_32px_rgba(0,26,128,0.32)]" style="font-size: clamp(6rem, 14vw, 11.5rem);">
+          VX
+        </div>
+
+        <div id="hero-name" class="mt-2 font-display font-bold text-white uppercase tracking-[0.3em] text-xl sm:text-3xl drop-shadow-[0_4px_14px_rgba(0,26,128,0.32)] pl-[0.3em]">
+          VYREXX
+        </div>
+
+        <!-- Reload-style clean accent block -->
+        <div class="mt-3 flex items-stretch gap-2">
+          <div class="w-10 sm:w-16 bg-white rounded-sm shadow-[0_6px_18px_rgba(0,26,128,0.2)]"></div>
+          <div class="bg-white text-[#0044cc] font-display font-black uppercase tracking-[0.08em] text-xl sm:text-3xl px-4 py-1 rounded-sm shadow-[0_6px_18px_rgba(0,26,128,0.2)] leading-none flex items-center">
+            RELOAD
+          </div>
+        </div>
+
+        <!-- Minimal tagline -->
+        <p id="hero-tagline" class="mt-6 text-white/95 font-sans font-medium text-sm sm:text-base tracking-[0.08em]">
+          Gaming &bull; Music &bull; Digital Space
+        </p>
+
+        <!-- Primary CTA -->
+        <a href="#accounts" class="mt-8 px-7 py-2.5 bg-white text-[#0044cc] hover:bg-[#38d2ff] hover:text-[#07194a] font-display font-extrabold uppercase text-xs tracking-[0.16em] rounded-full shadow-[0_8px_24px_rgba(0,26,128,0.24)] transition">
+          View Accounts &darr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom-center SCROLL indicator -->
+    <a href="#accounts" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-white/90 hover:text-white transition">
+      <span class="font-display font-bold text-[10px] tracking-[0.3em] uppercase">Scroll</span>
+      <div class="scroll-hairline"></div>
+    </a>
+  </section>
+
+  <!-- =====================================================================
+       2. ACCOUNTS SECTION (CLEAN 3x2 GRID)
+       ===================================================================== -->
+  <section id="accounts" class="section-cut-top bg-[#f4f8ff] text-[#07194a] relative z-20 pb-24 sm:pb-32">
+    <div class="max-w-6xl mx-auto px-6 sm:px-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal">
+        <div>
+          <div class="font-serif italic text-[#0088ff] text-base mb-1">Find me online</div>
+          <h2 class="font-display font-black uppercase text-4xl sm:text-5xl tracking-tight text-[#07194a] leading-none">
+            Accounts
+          </h2>
+          <div class="w-12 h-1 bg-[#0044cc] mt-3"></div>
+        </div>
+
+        <!-- Simple pill category filters -->
+        <div id="category-tabs" class="flex flex-wrap gap-2">
+          <button data-cat="All" class="cat-tab active px-4 py-1.5 rounded-full text-xs font-display font-extrabold uppercase tracking-wider bg-[#e6eefc] text-[#07194a] hover:bg-[#d2e2ff]">All</button>
+          <button data-cat="Gaming" class="cat-tab px-4 py-1.5 rounded-full text-xs font-display font-extrabold uppercase tracking-wider bg-[#e6eefc] text-[#07194a] hover:bg-[#d2e2ff]">Gaming</button>
+          <button data-cat="Social" class="cat-tab px-4 py-1.5 rounded-full text-xs font-display font-extrabold uppercase tracking-wider bg-[#e6eefc] text-[#07194a] hover:bg-[#d2e2ff]">Social</button>
+          <button data-cat="Music" class="cat-tab px-4 py-1.5 rounded-full text-xs font-display font-extrabold uppercase tracking-wider bg-[#e6eefc] text-[#07194a] hover:bg-[#d2e2ff]">Music</button>
+          <button data-cat="Video" class="cat-tab px-4 py-1.5 rounded-full text-xs font-display font-extrabold uppercase tracking-wider bg-[#e6eefc] text-[#07194a] hover:bg-[#d2e2ff]">Video</button>
+        </div>
+      </div>
+
+      <!-- 3-col desktop, 2-col tablet, 1-col mobile -->
+      <div id="accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3. MINIMAL ABOUT / SPOTLIGHT STRIP
+       ===================================================================== -->
+  <section id="about" class="section-cut-blue bg-gradient-to-br from-[#0033aa] via-[#0044cc] to-[#001a80] text-white relative z-20 pb-24 sm:pb-28">
+    <div class="max-w-6xl mx-auto px-6 sm:px-10">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-center reveal">
+        <div class="md:col-span-7">
+          <div class="font-serif italic text-[#38d2ff] text-base mb-1">About</div>
+          <h2 id="about-name" class="font-display font-black uppercase text-3xl sm:text-5xl tracking-tight text-white">
+            Vyrexx
+          </h2>
+          <p id="about-bio" class="mt-4 text-white/88 text-base sm:text-lg leading-relaxed max-w-xl">
+            Hey, I'm Vyrexx. Welcome to my corner of the internet—one simple place to grab my handle, jump into a game, or check out what I'm listening to and creating.
+          </p>
+        </div>
+
+        <div class="md:col-span-5">
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-sm">
+            <div class="text-[11px] font-display font-bold uppercase tracking-[0.22em] text-[#38d2ff]">Status Highlight</div>
+            <div id="featured-title" class="font-serif text-2xl text-white mt-2">Online &amp; Active</div>
+            <p id="featured-sub" class="text-sm text-white/75 mt-1">Usually around on Discord &amp; Steam.</p>
+            <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between">
+              <span class="text-xs font-semibold text-white/75">Quick Handle</span>
+              <button id="copy-featured-btn" class="text-xs font-display font-extrabold uppercase tracking-wider text-[#0044cc] bg-white hover:bg-[#38d2ff] hover:text-[#07194a] px-3.5 py-1.5 rounded-full transition">
+                Copy @vyrexx
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       4. SIMPLE FOOTER
+       ===================================================================== -->
+  <footer class="bg-[#001155] text-white/75 py-8 px-6 sm:px-12 border-t border-white/10">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-xs font-display font-semibold tracking-[0.14em] uppercase">
+        &copy; <span id="footer-year">2026</span> <span class="text-white font-extrabold" id="footer-name">Vyrexx</span>. All rights reserved.
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#top" class="text-xs font-display font-bold uppercase tracking-[0.14em] text-[#38d2ff] hover:text-white transition">
+          Top &uarr;
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT LOGIC
+       ===================================================================== -->
+  <script>
+    const PROFILE_DATA = {
+      name: 'Vyrexx',
+      theme: 'p3r',
+      tagline: 'Gaming • Music • Digital Space',
+      bio: "Hey, I'm Vyrexx. Welcome to my corner of the internet—one simple place to grab my handle, jump into a game, or check out what I'm listening to and creating.",
+      portraitUrl: '',
+      accounts: [
+        {
+          id: 'steam',
+          platform: 'Steam',
+          category: 'Gaming',
+          handle: 'Vyrexx (ID: 76561198773722082)',
+          url: 'https://steamcommunity.com/profiles/76561198773722082',
+          copyText: 'https://steamcommunity.com/profiles/76561198773722082',
+          description: 'Steam profile, game library & screenshots.'
+        },
+        {
+          id: 'discord',
+          platform: 'Discord',
+          category: 'Community',
+          handle: '@vyrexx (User ID: 1228916673558482964)',
+          url: 'https://discord.com/users/1228916673558482964',
+          copyText: '1228916673558482964',
+          description: 'Direct Discord profile link & friend ID.'
+        },
+        {
+          id: 'spotify',
+          platform: 'Spotify',
+          category: 'Music',
+          handle: 'Vyrexx',
+          url: 'https://open.spotify.com/user/31lycxy46c2bffmfbrqunszohrbi?si=ea1af845dcfb4962',
+          copyText: 'https://open.spotify.com/user/31lycxy46c2bffmfbrqunszohrbi?si=ea1af845dcfb4962',
+          description: 'Playlists, rotation & favorite tracks.'
+        },
+        {
+          id: 'instagram',
+          platform: 'Instagram',
+          category: 'Social',
+          handle: '@vy.rex__',
+          url: 'https://www.instagram.com/vy.rex__/',
+          copyText: '@vy.rex__',
+          description: 'Reels, edits & personal snapshots.'
+        },
+        {
+          id: 'youtube',
+          platform: 'YouTube',
+          category: 'Video',
+          handle: '@vyrex23',
+          url: 'https://www.youtube.com/@vyrex23',
+          copyText: 'https://www.youtube.com/@vyrex23',
+          description: 'Channel, uploads & clips.'
+        },
+        {
+          id: 'x',
+          platform: 'X / Twitter',
+          category: 'Social',
+          handle: '@itachiin4k',
+          url: 'https://x.com/itachiin4k',
+          copyText: '@itachiin4k',
+          description: 'Thoughts, updates & reposts.'
+        }
+      ]
+    };
+
+    const PLATFORM_ICONS = {
+      steam: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-9.95 9.04l5.37 2.22a2.84 2.84 0 0 1 1.6-.49l2.4-3.48v-.05a3.79 3.79 0 1 1 3.79 3.79h-.09l-3.42 2.44a2.85 2.85 0 0 1-5.63.64l-3.84-1.59A10 10 0 1 0 12 2Zm3.21 9.5a2.26 2.26 0 1 0-2.26-2.26 2.26 2.26 0 0 0 2.26 2.26Zm-6.17 5.79a2.14 2.14 0 1 0-1.1-3.97l1.36.56a1.57 1.57 0 1 1-1.2 2.9l-1.36-.56a2.14 2.14 0 0 0 2.3.07Z"/></svg>`,
+      discord: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04A19.74 19.74 0 0 0 3.68 4.37a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.12c.13-.1.25-.2.37-.3a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.3a.08.08 0 0 1-.01.12 12.3 12.3 0 0 1-1.87.9.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z"/></svg>`,
+      spotify: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.59 14.42a.62.62 0 0 1-.86.21c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 1 1-.28-1.22c3.82-.87 7.1-.5 9.73 1.11a.62.62 0 0 1 .21.86Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.5c3.64-1.1 8.15-.57 11.23 1.33a.78.78 0 0 1 .26 1.08Zm.1-2.83C14.7 8.96 9.39 8.78 6.32 9.71a.94.94 0 1 1-.54-1.8c3.52-1.07 9.38-.86 13.09 1.34a.94.94 0 0 1-.96 1.62Z"/></svg>`,
+      instagram: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>`,
+      youtube: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.24 3.6L9.6 15.6Z"/></svg>`,
+      x: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.25l-4.9-6.4L6.45 22H3.34l7.24-8.28L.8 2h6.4l4.42 5.85L18.9 2Zm-1.1 18h1.73L6.26 3.9H4.4L17.8 20Z"/></svg>`,
+      default: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>`
+    };
+
+    function getPlatformIcon(platform) {
+      const p = (platform || '').toLowerCase();
+      if (p.includes('steam')) return PLATFORM_ICONS.steam;
+      if (p.includes('discord')) return PLATFORM_ICONS.discord;
+      if (p.includes('spotify')) return PLATFORM_ICONS.spotify;
+      if (p.includes('instagram')) return PLATFORM_ICONS.instagram;
+      if (p.includes('youtube')) return PLATFORM_ICONS.youtube;
+      if (p === 'x' || p.includes('twitter') || p.includes('x /')) return PLATFORM_ICONS.x;
+      return PLATFORM_ICONS.default;
+    }
+
+    // Published profile: fixed data, no visitor editing or browser-stored overrides.
+    PROFILE_DATA.accounts.forEach(Object.freeze);
+    Object.freeze(PROFILE_DATA.accounts);
+    const data = Object.freeze(PROFILE_DATA);
+    let activeCategory = 'All';
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied: ${text}`);
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderAll() {
+      document.documentElement.setAttribute('data-theme', data.theme || 'p3r');
+      document.documentElement.setAttribute('data-accent', data.theme || 'p3r');
+
+      const displayName = data.name || 'Vyrexx';
+      document.title = `${displayName} — Account Hub`;
+      document.getElementById('nav-name').textContent = displayName;
+      document.getElementById('hero-name').textContent = displayName.toUpperCase();
+      document.getElementById('hero-monogram').textContent = displayName.toLowerCase() === 'vyrexx' ? 'VX' : displayName.slice(0, 2).toUpperCase();
+      document.getElementById('hero-tagline').textContent = data.tagline;
+      document.getElementById('about-name').textContent = displayName;
+      document.getElementById('about-bio').textContent = data.bio;
+      document.getElementById('footer-name').textContent = displayName;
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+      const handleBtnText = data.accounts[0]?.handle || `@${displayName.toLowerCase()}`;
+      document.getElementById('copy-featured-btn').textContent = `Copy ${handleBtnText}`;
+
+      // Hero portrait toggle
+      const svgEl = document.getElementById('default-hero-svg');
+      const imgEl = document.getElementById('custom-hero-img');
+      if (data.portraitUrl && data.portraitUrl.trim()) {
+        imgEl.src = data.portraitUrl.trim();
+        imgEl.classList.remove('hidden');
+        svgEl.classList.add('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+        svgEl.classList.remove('hidden');
+      }
+
+      renderAccounts();
+    }
+
+    function renderAccounts(animate = false) {
+      // Category filter (Social includes Community).
+      const filtered = activeCategory === 'All'
+        ? data.accounts
+        : data.accounts.filter(a => {
+            if (activeCategory === 'Social') return a.category === 'Social' || a.category === 'Community';
+            return a.category === activeCategory;
+          });
+
+      const grid = document.getElementById('accounts-grid');
+      grid.classList.toggle('vx-filtered', animate);
+      grid.innerHTML = filtered.map((acc, index) => `
+        <article class="acc-card p-6 rounded-sm flex flex-col justify-between gap-6" data-url="${escapeHtml(acc.url)}" style="--vx-order:${index}">
+          <div class="flex items-start justify-between gap-4">
+            <div class="w-11 h-11 rounded-sm bg-[#eef4ff] text-[#0044cc] flex items-center justify-center shrink-0">
+              ${getPlatformIcon(acc.platform)}
+            </div>
+            <span class="text-[10px] font-display font-extrabold uppercase tracking-[0.18em] px-2.5 py-1 bg-[#eef4ff] text-[#0044cc] rounded-full">
+              ${escapeHtml(acc.category)}
+            </span>
+          </div>
+
+          <div>
+            <h3 class="font-display font-black uppercase text-xl tracking-tight text-[#07194a]">
+              ${escapeHtml(acc.platform)}
+            </h3>
+            <div class="font-sans font-semibold text-[#0044cc] text-sm mt-1 truncate">
+              ${escapeHtml(acc.handle)}
+            </div>
+            ${acc.description ? `<p class="font-sans text-slate-500 text-xs mt-1.5 leading-relaxed">${escapeHtml(acc.description)}</p>` : ''}
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button type="button" data-copy="${escapeHtml(acc.copyText || acc.handle)}" class="copy-handle-btn px-3 py-1.5 text-[11px] font-display font-extrabold uppercase tracking-wider text-[#07194a] bg-slate-100 hover:bg-[#0044cc] hover:text-white rounded-sm transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+            <a href="${escapeHtml(acc.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-display font-extrabold uppercase tracking-wider text-[#0044cc] hover:underline" onclick="event.stopPropagation();">
+              Visit &nearr;
+            </a>
+          </div>
+        </article>
+      `).join('') || `<div class="col-span-full text-center py-12 text-slate-500 font-display font-bold uppercase tracking-wider">No accounts in this category.</div>`;
+
+      // Card click opens link; copy button stops propagation
+      grid.querySelectorAll('.acc-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const url = card.getAttribute('data-url');
+          if (url && url !== '#') window.open(url, '_blank', 'noopener,noreferrer');
+        });
+      });
+
+      grid.querySelectorAll('.copy-handle-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          copyToClipboard(btn.getAttribute('data-copy'));
+        });
+      });
+
+    }
+
+    /* Category Filter */
+    const categoryTabs = document.querySelectorAll('.cat-tab');
+    categoryTabs.forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-cat') === activeCategory));
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-cat');
+        if (next === activeCategory) return;
+        activeCategory = next;
+        categoryTabs.forEach(b => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        renderAccounts(true);
+      });
+    });
+
+    document.getElementById('copy-featured-btn').addEventListener('click', () => {
+      const handle = data.accounts[0]?.handle || `@${(data.name || 'vyrexx').toLowerCase()}`;
+      copyToClipboard(handle);
+    });
+
+    /* Update navigation once per animation frame, only when its state changes. */
+    const header = document.getElementById('main-header');
+    const brand = document.getElementById('header-brand');
+    let scrollQueued = false, lastScrolled = null;
+    function syncHeader() {
+      scrollQueued = false;
+      const scrolled = window.scrollY > 50;
+      if (scrolled === lastScrolled) return;
+      lastScrolled = scrolled;
+      header.classList.toggle('nav-scrolled', scrolled);
+      brand.classList.toggle('text-white', scrolled);
+      brand.classList.toggle('text-[#07194a]', !scrolled);
+    }
+    window.addEventListener('scroll', () => {
+      if (!scrollQueued) {
+        scrollQueued = true;
+        requestAnimationFrame(syncHeader);
+      }
+    }, { passive: true });
+    syncHeader();
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if ('IntersectionObserver' in window && !motion.matches) {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      document.documentElement.classList.add('vx-reveal-ready');
+      document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    }
+
+    /* Low-cost underwater bubbles: time-based motion, pause outside the viewport. */
+    const hero = document.getElementById('top');
+    const canvas = document.getElementById('bubbles-canvas');
+    const ctx = canvas.getContext('2d');
+    let bubbles = [], bubbleFrame = null, lastFrame = 0, heroVisible = true;
+    let resizeFrame = null, canvasW = 1, canvasH = 1;
+    function resizeBubbles() {
+      resizeFrame = null;
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      canvasW = Math.max(1, w);
+      canvasH = Math.max(1, h);
+      const scale = Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.round(canvasW * scale);
+      canvas.height = Math.round(canvasH * scale);
+      if (!ctx) return;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      const count = w < 640 ? 14 : 24;
+      bubbles = Array.from({length: count}, () => ({
+        x: Math.random() * canvasW,
+        y: Math.random() * canvasH,
+        r: Math.random() * 4.5 + 1.5,
+        vy: -(Math.random() * 30 + 11),
+        vx: (Math.random() - .5) * 15,
+        a: Math.random() * .34 + .12
+      }));
+    }
+    function queueResize() {
+      if (resizeFrame === null) resizeFrame = requestAnimationFrame(resizeBubbles);
+    }
+    function shouldAnimate() { return ctx && heroVisible && !document.hidden && !motion.matches; }
+    function animateBubbles(time) {
+      bubbleFrame = null;
+      if (!shouldAnimate()) return;
+      const dt = lastFrame ? Math.min((time - lastFrame) / 1000, .05) : 0;
+      lastFrame = time;
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      ctx.fillStyle = 'rgb(215,249,255)';
+      for (const b of bubbles) {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.y < -12) { b.y = canvasH + 12; b.x = Math.random() * canvasW; }
+        if (b.x < -12) b.x = canvasW + 12;
+        if (b.x > canvasW + 12) b.x = -12;
+        ctx.globalAlpha = b.a;
+        ctx.beginPath();
+        ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      bubbleFrame = requestAnimationFrame(animateBubbles);
+    }
+    function syncBubbles() {
+      const running = shouldAnimate();
+      hero.classList.toggle('vx-offscreen', !running);
+      if (running && bubbleFrame === null) {
+        lastFrame = 0;
+        bubbleFrame = requestAnimationFrame(animateBubbles);
+      } else if (!running && bubbleFrame !== null) {
+        cancelAnimationFrame(bubbleFrame);
+        bubbleFrame = null;
+        lastFrame = 0;
+      }
+      if (motion.matches && ctx) ctx.clearRect(0,0,canvasW,canvasH);
+    }
+    window.addEventListener('resize', queueResize, { passive: true });
+    document.addEventListener('visibilitychange', syncBubbles);
+    motion.addEventListener?.('change', syncBubbles);
+    if ('IntersectionObserver' in window) {
+      const heroObserver = new IntersectionObserver(entries => {
+        heroVisible = entries[0].isIntersecting;
+        syncBubbles();
+      });
+      heroObserver.observe(hero);
+    }
+    renderAll();
+    resizeBubbles();
+    syncBubbles();
+  </script>
+  <dialog id="vx-entry" aria-label="Enter Vyrexx">
+    <button type="button" id="vx-enter-music" autofocus><strong>VYREXX</strong><span>Click to enter</span></button>
+    <button type="button" id="vx-enter-silent">Enter without music</button>
+  </dialog>
+  <audio id="vx-audio" preload="none" hidden></audio>
+  <button type="button" id="vx-mute" aria-label="Mute background music" aria-pressed="false" title="Mute background music" hidden><span aria-hidden="true">♫</span></button>
+  <div id="vx-audio-status" role="status" hidden></div>
+  <script>
+    (() => {
+      'use strict';
+      // Local personal playback only. Audio files remain on the owner's device.
+      const tracks = [
+        '29. Color Your Night.mp3',
+        "52. When The Moon's Reaching Out Stars -Reload-.mp3"
+      ];
+      const entry = document.getElementById('vx-entry');
+      const enter = document.getElementById('vx-enter-music');
+      const silent = document.getElementById('vx-enter-silent');
+      const audio = document.getElementById('vx-audio');
+      const mute = document.getElementById('vx-mute');
+      const status = document.getElementById('vx-audio-status');
+      const local = location.protocol === 'file:';
+      let current = 0, started = false, generation = 0, failures = 0;
+      audio.volume = 0.35;
+      function showStatus(message) {
+        status.textContent = message;
+        status.hidden = !message;
+      }
+      function updateMute() {
+        const label = audio.muted ? 'Unmute background music' : 'Mute background music';
+        mute.setAttribute('aria-label',label);
+        mute.setAttribute('aria-pressed',String(audio.muted));
+        mute.title = label;
+        mute.firstElementChild.textContent = audio.muted ? '♪̸' : '♫';
+      }
+      function closeEntry() {
+        if (entry.open) entry.close();
+        else entry.removeAttribute('open');
+      }
+      function playTrack(index) {
+        if (!local) return;
+        current = index;
+        const attempt = ++generation;
+        audio.src = './' + encodeURIComponent(tracks[current]);
+        audio.play().then(() => {
+          if (attempt === generation) { started = true; failures = 0; updateMute(); showStatus(''); }
+        }).catch(error => {
+          if (attempt !== generation) return;
+          if (error.name === 'NotAllowedError') {
+            started = false;
+            mute.hidden = false;
+            mute.setAttribute('aria-label','Enable background music');
+            mute.title = 'Enable background music';
+            showStatus('Music was blocked. Tap the music icon to start.');
+          } else if (error.name !== 'AbortError') {
+            if (++failures < tracks.length) playTrack((current + 1) % tracks.length);
+            else {
+              started = false;
+              showStatus('Music files not found. Keep both original MP3s in the same folder as this HTML file, then reload.');
+              mute.hidden = true;
+            }
+          }
+        });
+      }
+      let entering = false;
+      function enterPage(withMusic) {
+        if (entering) return;
+        entering = true;
+        // Start playback in the click event before browser user activation expires.
+        if (withMusic && local) {
+          mute.hidden = false;
+          playTrack(0);
+        }
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          entry.classList.add('vx-exiting');
+          setTimeout(() => {
+            closeEntry();
+            document.body.classList.add('vx-entered');
+          }, 460);
+        } else {
+          closeEntry();
+          document.body.classList.add('vx-entered');
+        }
+      }
+      enter.addEventListener('click', () => enterPage(true));
+      silent.addEventListener('click', () => enterPage(false));
+      entry.addEventListener('cancel', event => { event.preventDefault(); enterPage(false); });
+      audio.addEventListener('ended', () => playTrack((current + 1) % tracks.length));
+      mute.addEventListener('click', () => {
+        if (!started) { failures = 0; playTrack(current); return; }
+        audio.muted = !audio.muted;
+        updateMute();
+      });
+      if (!local) silent.hidden = true;
+      if (typeof entry.showModal === 'function') entry.showModal();
+      else entry.setAttribute('open','');
+    })();
+  </script>
+</body>
+</html>
